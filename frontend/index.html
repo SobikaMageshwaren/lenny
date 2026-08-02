@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Lenny Growth Assistant | Interactive PM Workspace</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- PrismJS for Code Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Markdown-IT for Markdown Parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/13.0.1/markdown-it.min.js"></script>
+</head>
+<body>
+    <div id="app-container">
+        
+        <!-- SIDEBAR -->
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="pulse-dot"></span>
+                    <h1>Lenny Assistant</h1>
+                </div>
+            </div>
+            
+            <button id="new-chat-btn" class="btn btn-primary">
+                <i data-lucide="plus"></i> New Chat
+            </button>
+            
+            <div class="sidebar-scrollable">
+                <div class="section-title">Conversations</div>
+                <div id="sessions-list" class="sessions-container">
+                    <!-- Sessions dynamically loaded here -->
+                    <div class="loading-placeholder">Loading sessions...</div>
+                </div>
+            </div>
+            
+            <!-- Settings panel at the bottom of sidebar -->
+            <div class="sidebar-footer">
+                <div class="settings-trigger" id="settings-toggle">
+                    <i data-lucide="settings"></i>
+                    <span>LLM Engine Settings</span>
+                    <i data-lucide="chevron-up" class="arrow-icon"></i>
+                </div>
+                
+                <div class="settings-drawer" id="settings-drawer">
+                    <div class="settings-group">
+                        <label for="provider-select">Provider</label>
+                        <select id="provider-select" class="form-select">
+                            <option value="ollama">Ollama (Local)</option>
+                            <option value="openai">OpenAI (Cloud)</option>
+                            <option value="gemini">Gemini (Cloud)</option>
+                            <option value="anthropic">Anthropic (Cloud)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="settings-group" id="model-group">
+                        <label for="model-input">Model Name</label>
+                        <input type="text" id="model-input" class="form-input" placeholder="e.g. llama3">
+                    </div>
+                    
+                    <button id="save-settings-btn" class="btn btn-secondary btn-sm">Save Config</button>
+                    
+                    <div class="api-status mt-2">
+                        <div class="status-item">
+                            <span class="status-label">Engine status:</span>
+                            <span class="status-indicator active" id="engine-status">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- MAIN CHAT INTERFACE -->
+        <main id="chat-pane">
+            <header class="chat-header">
+                <div class="chat-title-container">
+                    <h2 id="current-chat-title">Lenny's Growth Q&A</h2>
+                    <p class="chat-subtitle">Answers derived strictly from Lenny's Podcast transcripts</p>
+                </div>
+                <div class="header-actions">
+                    <button id="toggle-artifacts-btn" class="btn-icon" title="Toggle Workspace" style="display: none;">
+                        <i data-lucide="layout-sidebar-right"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <div id="chat-messages" class="messages-container">
+                <!-- Welcome greeting shown on empty session -->
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="welcome-icon">🎙️</div>
+                    <h2>Welcome to the Lenny Growth Assistant</h2>
+                    <p>Ask product management, growth marketing, scaling, and leadership questions. I will answer strictly using the shared wisdom of Lenny Rachitsky's guests.</p>
+                    
+                    <div class="suggestion-chips">
+                        <button class="chip" data-prompt="What are the main traits of successful product leaders according to Shreyas Doshi?">
+                            💡 Traits of PM Leaders (Shreyas Doshi)
+                        </button>
+                        <button class="chip" data-prompt="How does Brian Chesky suggest founders scale companies?">
+                            🏠 Scaling advice (Brian Chesky)
+                        </button>
+                        <button class="chip" data-prompt="What is the PM growth path framework mentioned by Ravi Mehta?">
+                            📈 PM Growth Framework (Ravi Mehta)
+                        </button>
+                        <button class="chip" data-prompt="Generate an interactive HTML/CSS checklist for product launching based on Lenny's podcast wisdom.">
+                            🚀 Generate Launch Checklist App
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <footer class="chat-input-area">
+                <form id="chat-form">
+                    <div class="input-wrapper">
+                        <textarea id="chat-input" placeholder="Type your PM or growth question here..." rows="1" required></textarea>
+                        <button type="submit" id="send-btn" class="btn-icon-send" title="Send message">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </div>
+                    <div class="input-info">Press Enter to send, Shift+Enter for new line. Answers strictly constrained to podcast sources.</div>
+                </form>
+            </footer>
+        </main>
+        
+        <!-- RIGHT PANEL (ARTIFACT WORKSPACE) -->
+        <section id="artifact-workspace" style="display: none;">
+            <header class="workspace-header">
+                <div class="workspace-meta">
+                    <span class="workspace-badge" id="artifact-type">HTML</span>
+                    <h3 id="artifact-title">Artifact Preview</h3>
+                </div>
+                <div class="workspace-actions">
+                    <button id="close-workspace-btn" class="btn-icon-close" title="Close workspace">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Workspace tabs: Code vs Preview -->
+            <div class="workspace-tabs">
+                <button class="tab-btn active" id="tab-preview-btn">
+                    <i data-lucide="eye"></i> Preview
+                </button>
+                <button class="tab-btn" id="tab-code-btn">
+                    <i data-lucide="code"></i> Code
+                </button>
+            </div>
+            
+            <div class="workspace-content">
+                <!-- Preview Tab (HTML iframe or Markdown renderer) -->
+                <div class="tab-panel active" id="panel-preview">
+                    <!-- Sandboxed iframe to run generated code safely -->
+                    <iframe id="artifact-iframe" sandbox="allow-scripts allow-popups allow-forms"></iframe>
+                    <!-- Fallback content display -->
+                    <div id="artifact-preview-md" class="markdown-preview" style="display:none;"></div>
+                </div>
+                
+                <!-- Code Tab (Raw formatted text code block) -->
+                <div class="tab-panel" id="panel-code">
+                    <pre><code id="artifact-code-block" class="language-html"></code></pre>
+                </div>
+            </div>
+        </section>
+        
+    </div>
+
+    <!-- PrismJS script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="/static/app.js" defer></script>
+</body>
+</html>
